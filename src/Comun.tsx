@@ -112,7 +112,13 @@ export const Ilustracion: React.FC<{k: string; x: number; y: number; s: number; 
 		<Img src={staticFile(`images/baraja/${f}.jpg`)} style={{width: '100%', height: '100%', objectFit: 'cover', objectPosition: '50% 40%', scale: '1.3'}} />
 	);
 	if (!marco) return (
-		<div style={{position: 'absolute', left: x, top: y, width: s, height: s, borderRadius: 28, overflow: 'hidden', boxShadow: `0 0 90px rgba(0,0,0,.55)`, WebkitMaskImage: 'radial-gradient(circle, #000 72%, transparent 100%)', maskImage: 'radial-gradient(circle, #000 72%, transparent 100%)', ...st}}>
+		/* 13-dic (2a vuelta): "circle" sin tamano explicito usa farthest-corner por defecto -- el 100% de
+		   transparencia caia en la ESQUINA del cuadro, asi que a lo largo de los LADOS el degradado nunca
+		   llegaba a desvanecerse (quedaba opaco hasta el borde recto) y solo las esquinas se suavizaban:
+		   eso se ve como un cuadrado de puntas redondeadas, no como una viñeta (queja real del usuario:
+		   "no estan en un circulo estan en un cuadrado"). "closest-side" hace que el 100% caiga justo en
+		   el borde mas cercano en TODAS direcciones, asi que el desvanecido es uniforme y redondo de verdad. */
+		<div style={{position: 'absolute', left: x, top: y, width: s, height: s, overflow: 'hidden', boxShadow: `0 0 90px rgba(0,0,0,.55)`, WebkitMaskImage: 'radial-gradient(circle closest-side, #000 48%, transparent 100%)', maskImage: 'radial-gradient(circle closest-side, #000 48%, transparent 100%)', ...st}}>
 			{contenido}
 		</div>
 	);
