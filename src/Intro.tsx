@@ -70,10 +70,18 @@ const Precio: React.FC<{t: number; L: number[]; hasta: number}> = ({t, L, hasta}
 	const tarjetas2 = BEATS2.map(([texto, c], i) => { const dur = i === 0 ? 4.2 : 3.4; const at = cursor; cursor += dur; return {at, fin: Math.min(at + dur, cta), texto, c}; });
 	const actual1 = tarjetas.find((x) => t >= x.at && t < x.fin);
 	const actual2 = tarjetas2.find((x) => t >= x.at && t < x.fin);
+	/** 15-dic: "preg" se sostenia ~14s sin que entrara nada nuevo, solo la pregunta quieta con la camara
+	 * casi inmovil -- justo el punto exacto que el usuario senalo con una captura ("la misma pantalla mil
+	 * veces, solo acercas las letras"). El hueco entre el final de BEATS2 (cta) y "preg" ya lo cubre
+	 * Suscribete (Video.tsx: rama + boton + cuerno, global, buscada por el texto "campanita"), asi que
+	 * aqui solo hacia falta llenar el tramo de "preg": las 5 cartas van entrando una a una en fila mientras
+	 * se narra la pregunta, puente real hacia la escena "mapa" (reparto de la baraja entera) que viene justo
+	 * despues. */
+	const repartoAt = CINCO.map((_, i) => preg + 0.9 + i * 2.3);
 	return (
 		<AbsoluteFill>
 			<Cielo t={t} />
-			<div style={camara(t, densifica([[a, 960, 540, 1.05], [a + 3, 960, 540, 1.12], [maquina, 960, 560, 1.05], [maquina + 10, 960, 520, 1.15], [Math.max(maquina + 20, hasta - 2), 960, 560, 1.03]]))}>
+			<div style={camara(t, densifica([[a, 960, 540, 1.05], [a + 3, 960, 540, 1.12], [maquina, 960, 560, 1.05], [maquina + 10, 960, 520, 1.15], [cta, 960, 540, 1.08], [preg + 1, 960, 610, 1.14], [preg + 7, 960, 520, 1.0], [Math.max(preg + 11, hasta - 2), 960, 560, 1.03]]))}>
 				<Txt x={960} y={70} s={54} centro borde={12}>CADA CARTA TIENE UN PRECIO</Txt>
 				{actual1 && <React.Fragment key={actual1.texto}>
 					<Ilustracion k={actual1.chico} x={760} y={220} s={400} marco={false} st={{scale: `${pop(t, actual1.at)}`}} />
@@ -81,6 +89,11 @@ const Precio: React.FC<{t: number; L: number[]; hasta: number}> = ({t, L, hasta}
 				</React.Fragment>}
 				{actual2 && <Losa key={actual2.texto} t={t} at={actual2.at} x={960} y={880} s={40} c={actual2.c}>{actual2.texto}</Losa>}
 				{t >= preg - 0.15 && <Losa t={t} at={preg} x={960} y={790} s={48} c="#fff">¿GANAN MÁS DE LO QUE CUESTAN?</Losa>}
+				{CINCO.map((k, i) => { const at = repartoAt[i]; const x = 385 + i * 240; return (
+					<React.Fragment key={`r${k}`}>
+						{t >= at && <Ilustracion k={k} marco={false} x={x} y={880 - ramp(t, at, at + 0.3, 160, 0, dentro)} s={190} st={{scale: `${pop(t, at)}`}} />}
+					</React.Fragment>
+				); })}
 			</div>
 		</AbsoluteFill>
 	);

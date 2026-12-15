@@ -117,8 +117,13 @@ export const Ilustracion: React.FC<{k: string; x: number; y: number; s: number; 
 		   llegaba a desvanecerse (quedaba opaco hasta el borde recto) y solo las esquinas se suavizaban:
 		   eso se ve como un cuadrado de puntas redondeadas, no como una viñeta (queja real del usuario:
 		   "no estan en un circulo estan en un cuadrado"). "closest-side" hace que el 100% caiga justo en
-		   el borde mas cercano en TODAS direcciones, asi que el desvanecido es uniforme y redondo de verdad. */
-		<div style={{position: 'absolute', left: x, top: y, width: s, height: s, overflow: 'hidden', boxShadow: `0 0 90px rgba(0,0,0,.55)`, WebkitMaskImage: 'radial-gradient(circle closest-side, #000 48%, transparent 100%)', maskImage: 'radial-gradient(circle closest-side, #000 48%, transparent 100%)', ...st}}>
+		   el borde mas cercano en TODAS direcciones, asi que el desvanecido es uniforme y redondo de verdad.
+		   15-dic: el corte opaco al 48% dejaba mas de la mitad del radio en degradado -- con el personaje
+		   ocupando casi todo el recuadro (objectFit cover + scale 1.3), eso se veia como el personaje entero
+		   semi-transparente/fantasma (queja real: "los personajes son transparentes, no es como la
+		   competencia"). Subido a 88%: opaco en casi todo el recuadro, solo una pluma fina de 12% en el borde
+		   para quitar la esquina dura, sin lavar el personaje. */
+		<div style={{position: 'absolute', left: x, top: y, width: s, height: s, overflow: 'hidden', boxShadow: `0 0 90px rgba(0,0,0,.55)`, WebkitMaskImage: 'radial-gradient(circle closest-side, #000 88%, transparent 100%)', maskImage: 'radial-gradient(circle closest-side, #000 88%, transparent 100%)', ...st}}>
 			{contenido}
 		</div>
 	);
