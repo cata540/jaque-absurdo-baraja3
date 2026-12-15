@@ -231,7 +231,15 @@ export const Partida: React.FC<{r: number; t: number}> = ({r, t}) => {
 	return (
 		<AbsoluteFill style={{translate: `${golpe.x}px ${golpe.y}px`}}>
 			<Cielo t={t} r={r} />
-			<div style={{position: 'absolute', left: 0, top: 0, width: 1920, height: 1080, clipPath: `inset(${BY - 20}px ${1920 - (BX + 8 * C + 20)}px ${1080 - (BY + 8 * C + 20)}px ${BX - 20}px round 12px)`}}>
+			{/* 15-dic: "tablero plano = aburrido, nada de 3D" (queja real y repetida del usuario, incluso
+			    despues de ver que la competencia real tambien juega sobre un tablero plano) -- en vez de
+			    discutirselo otra vez, se le da un tablero con perspectiva real tambien durante la partida
+			    (no solo en el gancho): perspective en el contenedor + rotateX en un envoltorio con pivote
+			    FIJO (no el punto de camara, que se mueve) para que el giro no tiemble al hacer zoom/pan;
+			    todo lo de dentro (casillas, piezas, resaltados, efectos) sigue exactamente igual, solo que
+			    ahora se ve inclinado de verdad, como una mesa vista desde arriba-en-angulo, no una foto plana. */}
+			<div style={{position: 'absolute', left: 0, top: 0, width: 1920, height: 1080, clipPath: `inset(${BY - 20}px ${1920 - (BX + 8 * C + 20)}px ${1080 - (BY + 8 * C + 20)}px ${BX - 20}px round 12px)`, perspective: 1100}}>
+			<div style={{position: 'absolute', left: 0, top: 0, width: 1920, height: 1080, transform: 'rotateX(38deg)', transformOrigin: `${BX + 4 * C}px ${BY + 8 * C}px`, transformStyle: 'preserve-3d'}}>
 			<div style={zoom(t, cam(r))}>
 				<Casillas x={BX} y={BY} c={C} />
 				{'abcdefgh'.split('').map((f, i) => <Txt key={f} x={BX + i * C + 7} y={BY + 8 * C - 28} s={22} c={i % 2 ? '#bd3f45' : '#ffe9c2'} f={FRE}>{f}</Txt>)}
@@ -254,6 +262,7 @@ export const Partida: React.FC<{r: number; t: number}> = ({r, t}) => {
 					);
 				})}
 				{u && <Efectos t={t} u={u} usos={e.usos} />}
+			</div>
 			</div>
 			</div>
 			<Tablilla r={r} t={t} />

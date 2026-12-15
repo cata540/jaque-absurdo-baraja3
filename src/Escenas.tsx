@@ -8,14 +8,22 @@ import {PRECIOS} from './Intro';
 const lineasDe = (r: number, esc: string) => LIN.filter((l) => l.ronda === r && l.escena === esc);
 const frase = (L: Linea[], f: (x: string) => boolean, def = 1e9) => L.find((l) => f(l.texto))?.t ?? def;
 
-/** rama de corteza que se desliza: el plan de hoy (sustituye al costurero de mimbre) */
-const Plan: React.FC<{t: number; at: number; x: number; y: number; w: number; h: number; titulo: string; texto: string}> = ({t, at, x, y, w, h, titulo, texto}) => {
+/** rama de corteza que se desliza: el plan de hoy (sustituye al costurero de mimbre)
+ * 15-dic: el panel se quedaba con el mismo texto quieto 7-12s (una vez por ronda, dos veces: "mi plan" y
+ * "plan de la maquina") sin que pasara NADA mas -- queja real del usuario ("la misma pantalla mucho rato,
+ * no va a subir la retencion"), encontrada con un barrido de fotogramas cada 15s por todo el vídeo. A
+ * mitad de su tiempo en pantalla (no solo al entrar) el texto da un pulso real de brillo + escala, para
+ * que algo visible cambie de verdad a mitad de la escena, no solo la camara de fondo. `fin` es cuando ese
+ * panel desaparece (lo pasa quien lo llama: el siguiente plan, o el final real de la escena). */
+const Plan: React.FC<{t: number; at: number; fin: number; x: number; y: number; w: number; h: number; titulo: string; texto: string}> = ({t, at, fin, x, y, w, h, titulo, texto}) => {
 	if (t < at) return null;
 	const k = ramp(t, at, at + 0.35, 0, 1, fuera);
+	const pulso = at + Math.max(1.2, (fin - at) * 0.55);
+	const brillo = t >= pulso && t < pulso + 0.6 ? ramp(t, pulso, pulso + 0.25, 0, 1, fuera) * ramp(t, pulso + 0.25, pulso + 0.6, 1, 0, dentro) : 0;
 	return (
 		<Rama x={x} y={y} w={w} h={h} st={{translate: `${(1 - k) * -w}px 0`, overflow: 'hidden'}}>
 			<Txt x={44} y={30} s={46} c={ORO}>{titulo}</Txt>
-			<Txt x={44} y={100} s={40} c="#fff" f={FRE} w={500} max={w - 88}>{texto.charAt(0).toUpperCase() + texto.slice(1)}</Txt>
+			<Txt x={44} y={100} s={40} c="#fff" f={FRE} w={500} max={w - 88} st={{scale: `${1 + brillo * 0.06}`, textShadow: brillo > 0.02 ? `0 0 ${34 * brillo}px ${ORO}` : undefined}}>{texto.charAt(0).toUpperCase() + texto.slice(1)}</Txt>
 		</Rama>
 	);
 };
@@ -126,8 +134,8 @@ export const Ficha: React.FC<{r: number; t: number; at: number; hasta: number}> 
 					<Txt x={425} y={198} s={36} c="#fff" f={FRE} centro borde={9} max={700}>{I.corto}</Txt>
 					<Demo r={r} t={t} at={reglas} gris={false} />
 				</>}
-				{enPlan && <Plan t={t} at={plan} x={70} y={270} w={920} h={400} titulo="MI PLAN" texto={(LIN.find((l) => l.t === plan)?.texto ?? '').replace(/^Mi plan[^:]*: ?/, '')} />}
-				{enMaquina && <Plan t={t} at={maquina} x={70} y={270} w={920} h={400} titulo="PLAN DE LA MÁQUINA" texto={(LIN.find((l) => l.t === maquina)?.texto ?? '').replace(/^El plan de la máquina[^:,]*,? ?/, '')} />}
+				{enPlan && <Plan t={t} at={plan} fin={maquina} x={70} y={270} w={920} h={400} titulo="MI PLAN" texto={(LIN.find((l) => l.t === plan)?.texto ?? '').replace(/^Mi plan[^:]*: ?/, '')} />}
+				{enMaquina && <Plan t={t} at={maquina} fin={hasta} x={70} y={270} w={920} h={400} titulo="PLAN DE LA MÁQUINA" texto={(LIN.find((l) => l.t === maquina)?.texto ?? '').replace(/^El plan de la máquina[^:,]*,? ?/, '')} />}
 			</div>
 			<AbsoluteFill style={{background: '#eafcff', opacity: t >= rompe ? ramp(t, rompe, rompe + 0.3, 0.8, 0) : 0}} />
 		</AbsoluteFill>
@@ -206,8 +214,8 @@ export const Todas: React.FC<{t: number; at: number; hasta: number}> = ({t, at, 
 				{t >= plan - 0.2 && <>
 					<Casillas x={1030} y={170} c={100} />
 					{estado(6, 0).ps.map((p, i) => <Pz key={p.id} k={dibujo(p.tipo)} x={1030 + (p.q.charCodeAt(0) - 97) * 100 - 6} y={170 + (8 - Number(p.q[1])) * 100 - 12} s={112} st={{scale: `${pop(t, plan - 0.2 + (i % 16) * 0.03)}`}} />)}
-					{enPlan && <Plan t={t} at={plan} x={70} y={400} w={900} h={400} titulo="MI PLAN" texto={(LIN.find((l) => l.t === plan)?.texto ?? '').replace(/^Mi plan[^:]*: ?/, '')} />}
-					{enMaquina && <Plan t={t} at={maquina} x={70} y={400} w={900} h={400} titulo="PLAN DE LA MÁQUINA" texto={(LIN.find((l) => l.t === maquina)?.texto ?? '').replace(/^El plan de la máquina[^:,]*,? ?/, '')} />}
+					{enPlan && <Plan t={t} at={plan} fin={maquina} x={70} y={400} w={900} h={400} titulo="MI PLAN" texto={(LIN.find((l) => l.t === plan)?.texto ?? '').replace(/^Mi plan[^:]*: ?/, '')} />}
+					{enMaquina && <Plan t={t} at={maquina} fin={hasta} x={70} y={400} w={900} h={400} titulo="PLAN DE LA MÁQUINA" texto={(LIN.find((l) => l.t === maquina)?.texto ?? '').replace(/^El plan de la máquina[^:,]*,? ?/, '')} />}
 				</>}
 			</div>
 		</AbsoluteFill>
