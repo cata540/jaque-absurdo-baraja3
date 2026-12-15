@@ -168,15 +168,31 @@ const PALO = (k: number) => {
 	if (k === 2) return <>&#9827;</>; // trebol
 	return <>&#9830;</>; // diamante
 };
-export const Cielo: React.FC<{t: number}> = ({t}) => (
-	<AbsoluteFill style={{background: 'radial-gradient(circle at 50% 0%, #2a6b4a 0%, #0f3a28 42%, #050f0a 100%)'}}>
+/** 15-dic: "el video es aburrido" (queja real del usuario, despues de arreglar las pantallas fijas) --
+ * causa real: Cielo era UN solo fondo verde fijo para los 14:39 enteros, sin variar nunca, violando la
+ * regla de "cada capitulo cambia de estilo visual" (cada "capitulo" aqui es cada ronda/carta). Ahora cada
+ * ronda (1-5) tinta la mesa del color de su propio palo -- espadas acero, oros ambar, bastos madera,
+ * copas vino, el comodin morado -- y las escenas de conjunto (intro/mapa/todas/victoria, sin ronda) se
+ * quedan en el verde de casino original como "mesa base". */
+const TONOS: Record<number, [string, string, string]> = {
+	1: ['#2f5f7a', '#123245', '#030a0f'],
+	2: ['#8a5a10', '#3f2a06', '#0f0a02'],
+	3: ['#6b4a2a', '#2f2010', '#0a0603'],
+	4: ['#7a1a3a', '#3a0a1a', '#0f0308'],
+	5: ['#5a2a7a', '#2a1040', '#0a0414'],
+};
+export const Cielo: React.FC<{t: number; r?: number}> = ({t, r}) => {
+	const [a, b, c] = TONOS[r ?? 0] ?? ['#2a6b4a', '#0f3a28', '#050f0a'];
+	return (
+	<AbsoluteFill style={{background: `radial-gradient(circle at 50% 0%, ${a} 0%, ${b} 42%, ${c} 100%)`}}>
 		{Array.from({length: 46}).map((_, i) => { const k = i % 4; const col = k < 2 ? '#e8384a' : '#161616'; return (
 			<div key={i} style={{position: 'absolute', left: random('ex' + i) * 1920, top: ((random('ey' + i) * 1200 - t * (8 + random('ev' + i) * 14)) % 1300 + 1300) % 1300 - 60, fontSize: 16 + random('er' + i) * 20, color: col, opacity: 0.18 + 0.2 * random('eo' + i), transform: `rotate(${random('erot' + i) * 360}deg)`}}>{PALO(k)}</div>
 		); })}
 		<div style={{position: 'absolute', left: '50%', top: -260, width: 900, height: 900, borderRadius: '50%', translate: '-50% 0', background: 'radial-gradient(circle, rgba(255,210,80,.5) 0%, rgba(255,180,40,.18) 45%, transparent 72%)'}} />
 		<div style={{position: 'absolute', left: 0, top: 0, width: 1920, height: 1080, background: 'repeating-linear-gradient(100deg, rgba(0,0,0,0) 0 120px, rgba(0,0,0,.18) 120px 124px)'}} />
 	</AbsoluteFill>
-);
+	);
+};
 
 /** 12-dic: tablero en perspectiva 3D de verdad (vista baja, casillas que huyen hacia el horizonte,
  * luces de borde de color), para los planos de gancho/presentacion -- visto en Peon Enmascarado

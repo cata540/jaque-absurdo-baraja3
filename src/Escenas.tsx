@@ -109,7 +109,7 @@ export const Ficha: React.FC<{r: number; t: number; at: number; hasta: number}> 
 	const enMaquina = t >= maquina - 0.2;
 	return (
 		<AbsoluteFill style={{translate: `${s.x}px ${s.y}px`}}>
-			<Cielo t={t} />
+			<Cielo t={t} r={r} />
 			<div style={camara(t, densifica([[at, 1400, 560, 1.5], [rompe - 0.1, 1400, 520, 1.55], [rompe + 0.5, 960, 540, 1], [plan + 0.2, 960, 560, 1.02], [Math.max(plan + 1, hasta - 1), 960, 600, 1.06]]))}>
 				<Rama x={1050} y={840} w={700} h={170} />
 				<Txt x={1400} y={908} s={64} c="#fff" centro>{t >= rompe ? I.nombre : '¿ ?'}</Txt>
@@ -162,7 +162,7 @@ export const Fin: React.FC<{r: number; t: number; at: number; hasta: number}> = 
 	 * la de Mi suegra, mismo diseño de circulos en fila). */
 	return (
 		<AbsoluteFill>
-			<Cielo t={t} />
+			<Cielo t={t} r={r} />
 			<div style={camara(t, densifica([[corte, 960, 540, 1.08], [corte + 0.4, 960, 540, 1], [hasta, 960, 540, 1.05]]))}>
 				<Rama x={210} y={230} w={1500} h={640} r={50}>
 					{[0, 1].map((l) => <React.Fragment key={l}>

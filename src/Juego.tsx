@@ -225,7 +225,7 @@ export const Partida: React.FC<{r: number; t: number}> = ({r, t}) => {
 	const giro = r === 6 ? actualDe(t, (l) => l.ronda === 6 && l.texto.includes('esconde mi propio rey')) : null;
 	return (
 		<AbsoluteFill style={{translate: `${golpe.x}px ${golpe.y}px`}}>
-			<Cielo t={t} />
+			<Cielo t={t} r={r} />
 			<div style={{position: 'absolute', left: 0, top: 0, width: 1920, height: 1080, clipPath: `inset(${BY - 20}px ${1920 - (BX + 8 * C + 20)}px ${1080 - (BY + 8 * C + 20)}px ${BX - 20}px round 12px)`}}>
 			<div style={zoom(t, cam(r))}>
 				<Casillas x={BX} y={BY} c={C} />
