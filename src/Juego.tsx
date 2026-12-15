@@ -217,7 +217,12 @@ export const Partida: React.FC<{r: number; t: number}> = ({r, t}) => {
 	const grito = u ? GRITO(u) : null;
 	const gat = u ? u.t + u.dur : 0;
 	const mat = t - finp.t - finp.dur;
-	const giro = r === 6 ? actualDe(t, (l) => l.ronda === 6 && l.texto.includes('no es una dama')) : null;
+	/** 15-dic: "no es una dama" es la frase de Piratas Fantasma (donde el disfraz era una dama) --
+	 * se heredo sin cambiar al partir este proyecto de esa base, asi que nunca encontraba match aqui
+	 * (el disfraz de Baraja Maldita es El Comodin, no una dama) y el reveal grande "ES EL REY" (toda
+	 * la pantalla a negro + pieza brillando) NUNCA llegaba a dispararse en toda la ronda 6. Encontrado
+	 * auditando frase()/actualDe() entera tras la queja de hoy, no por una frase literal nueva. */
+	const giro = r === 6 ? actualDe(t, (l) => l.ronda === 6 && l.texto.includes('esconde mi propio rey')) : null;
 	return (
 		<AbsoluteFill style={{translate: `${golpe.x}px ${golpe.y}px`}}>
 			<Cielo t={t} />

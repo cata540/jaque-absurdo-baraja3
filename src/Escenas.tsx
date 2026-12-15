@@ -216,7 +216,13 @@ export const Todas: React.FC<{t: number; at: number; hasta: number}> = ({t, at, 
 
 export const Victoria: React.FC<{t: number; at: number}> = ({t, at}) => {
 	const L = lineasDe(6, 'victoria');
-	const preg = frase(L, (x) => x.startsWith('¿Qué personaje'));
+	/** 15-dic: buscaba una frase ("¿Qué personaje...") que no existe tal cual en el guion real (la
+	 * pregunta de comentarios va dentro de la misma frase que "La pregunta de hoy era...") -- frase()
+	 * nunca encontraba match y devolvia su default (1e9), asi que la escena entera (24s) se quedaba
+	 * clavada en la primera mitad (marcador 4-2 quieto) y la segunda mitad (la pregunta a los
+	 * comentarios) NUNCA llegaba a verse. Encontrado revisando esta escena entera tras la queja de hoy
+	 * ("que sea mas dinamico"), no por una frase literal nueva: buscando el texto que SI esta en la linea. */
+	const preg = frase(L, (x) => x.includes('La pregunta de hoy'));
 	/** el quinto personaje real es El Comodín (el rey disfrazado) */
 	const CINCO = [...CUATRO, 'comodin'];
 	return (
