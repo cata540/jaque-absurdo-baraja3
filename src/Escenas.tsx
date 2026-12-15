@@ -3,6 +3,7 @@ import {AbsoluteFill, random} from 'remotion';
 import {Carambano, Casillas, Cielo, Rama, Esquirlas, Ficha as Chip, FRE, Escarcha, Ilustracion, LIN, Linea, Losa, ORO, ORO2, PAR, Polvareda, Pz, ROJO, TINTA, Txt, HIELO, AURORA, BRONCE, CORTEZA, camara, densifica, Clave, dentro, fuera, pop, ramp, tiembla} from './Comun';
 import {EPITAFIO, INFO, NOMBRE, ORDEN, etiqueta, previo} from './datos';
 import {Partida, maquina, dibujo, estado} from './Juego';
+import {PRECIOS} from './Intro';
 
 const lineasDe = (r: number, esc: string) => LIN.filter((l) => l.ronda === r && l.escena === esc);
 const frase = (L: Linea[], f: (x: string) => boolean, def = 1e9) => L.find((l) => f(l.texto))?.t ?? def;
@@ -31,8 +32,15 @@ export const Mapa: React.FC<{t: number; at: number; hasta: number}> = ({t, at, h
 	const l0 = L[0] ?? at + 1;
 	const lp = [1, 2, 3, 4].map((i) => L[i] ?? l0 + 4 + i * 20);
 	const l5 = L[5] ?? lp[3] + 6, l6 = L[6] ?? l5 + 6;
+	/** 15-dic: cada carta se quedaba con su nombre quieto ~20s (una frase entera contando poder+precio)
+	 * sin que entrara NADA nuevo hasta que llegaba la carta siguiente -- justo la "pantalla fija" que el
+	 * usuario volvio a senalar hoy ("que sea mas dinamico"). A mitad de cada carta (estimado: cuando la
+	 * frase pasa de contar el poder a contar el precio) la etiqueta cambia de nombre a precio real, el
+	 * mismo texto corto que se repite despues en el gancho (PRECIOS), con su propio pulso de camara. */
+	const finDe = (i: number) => (i < 3 ? lp[i + 1] - 0.1 : l5);
+	const precioAt = lp.map((lt, i) => lt + (finDe(i) - lt) * 0.55);
 	const claves: Clave[] = [[at, 960, 420, 1.3], [l0 + 0.3, 960, 540, 1.05]];
-	lp.forEach((lt, i) => { const [px, py] = POS_MAPA[i]; claves.push([lt - 0.1, px, py, 1.75], [lt + 2.3, px, py, 1.55]); });
+	lp.forEach((lt, i) => { const [px, py] = POS_MAPA[i]; claves.push([lt - 0.1, px, py, 1.75], [lt + 2.3, px, py, 1.55], [precioAt[i] - 0.15, px, py, 1.68]); });
 	claves.push([l5, 960, 540, 1.15], [l6, 960, 640, 1.02], [Math.max(l6 + 1, hasta - 1), 960, 720, 1.06]);
 	return (
 		<AbsoluteFill>
@@ -43,10 +51,11 @@ export const Mapa: React.FC<{t: number; at: number; hasta: number}> = ({t, at, h
 				{CARTAS_MAPA.map((k, i) => {
 					if (t < lp[i]) return null;
 					const [gx, gy] = POS_MAPA[i];
+					const yaPrecio = t >= precioAt[i];
 					return (
 						<React.Fragment key={k}>
 							<Ilustracion k={k} marco={false} x={gx - 150} y={gy - 150 - ramp(t, lp[i], lp[i] + 0.35, 300, 0, dentro) + Math.sin(t * 2.2 + i) * 10} s={300} st={{scale: `${pop(t, lp[i])}`, rotate: `${(i % 2 ? 1 : -1) * 3}deg`}} />
-							<Txt x={gx} y={gy + 175} s={38} c={ORO} centro borde={8} st={{scale: `${pop(t, lp[i] + 0.15)}`}}>{NOMBRE[k]}</Txt>
+							<Txt x={gx} y={gy + 175} s={yaPrecio ? 27 : 38} c={yaPrecio ? PRECIOS[i][1] : ORO} centro borde={yaPrecio ? 6 : 8} max={yaPrecio ? 360 : undefined} st={{scale: `${pop(t, yaPrecio ? precioAt[i] : lp[i] + 0.15)}`}}>{yaPrecio ? PRECIOS[i][0] : NOMBRE[k]}</Txt>
 						</React.Fragment>
 					);
 				})}

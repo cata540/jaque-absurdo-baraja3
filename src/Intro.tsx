@@ -48,7 +48,7 @@ const Revelacion: React.FC<{t: number; L: number[]}> = ({t, L}) => {
  * del canal (YouTube Analytics) muestra como el mayor punto de fuga, en el primer minuto de cada video.
  * Ahora es un carrusel de tarjetas que cambia cada 1.5-4s, como hace de verdad la competencia (Peon
  * Enmascarado, fotogramas reales comprobados: nunca mas de ~3s la misma pantalla). */
-const PRECIOS: [string, string][] = [
+export const PRECIOS: [string, string][] = [
 	['AS: NO VUELVE A MOVERSE NUNCA MÁS', '#ff9a3a'],
 	['SOTA: LUEGO QUEDA ATURDIDA UN TURNO', '#ff6a3a'],
 	['CABALLERO: SOLO UN ENVITE ACTIVO A LA VEZ', '#7effc0'],
