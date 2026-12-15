@@ -97,19 +97,29 @@ export const Pz: React.FC<{k: string; x: number; y: number; s: number; st?: Reac
  * sobre la silueta) solo en los planos grandes donde el detalle importa, igual que se hizo hoy en
  * el video de los dioses nordicos. */
 const ILUSTRA: Record<string, string> = {as: 'as', sota: 'sota', caballero: 'caballero', reina: 'reina', comodin: 'comodin'};
-export const Ilustracion: React.FC<{k: string; x: number; y: number; s: number; st?: React.CSSProperties; video?: boolean; marco?: boolean}> = ({k, x, y, s, st, video = true, marco = true}) => {
+export const Ilustracion: React.FC<{k: string; x: number; y: number; s: number; st?: React.CSSProperties; video?: boolean; marco?: boolean; cuadro?: boolean}> = ({k, x, y, s, st, video = true, marco = true, cuadro = false}) => {
 	const f = ILUSTRA[k];
 	if (!f) return <Pz k={k} x={x} y={y} s={s} st={st} />;
 	/* 13-dic: "los personajes en el circulo redondo eso no sirve, no se ven bien" (queja real del usuario) --
 	   marco=false quita el circulo bronce de las revelaciones grandes (Intro/Victoria) y deja el personaje
-	   grande, sin marco, con solo una viñeta suave que se funde en el fondo -- el circulo bronce se queda
-	   SOLO en el retrato pequeño y fijo del panel lateral durante la partida, donde sí funciona como icono. */
+	   grande, sin marco, con solo una viñeta suave que se funde en el fondo.
+	   15-dic: el retrato pequeño del panel lateral durante la partida se quedo con el circulo bronce
+	   pensando que asi hacia Peon Enmascarado -- visto su video real en el navegador (limite diario de
+	   fotogramas agotado), su retrato va recortado en RECTANGULO, sin marco geometrico de ningun tipo
+	   (ni circulo bronce ni viñeta circular: "circle closest-side" sigue siendo un circulo de verdad,
+	   solo que con el feather mas fino, no sirve aqui). `cuadro` hace un recorte en rectangulo de esquina
+	   redondeada en vez de la viñeta circular. */
 	const contenido = video ? (
 		<Loop durationInFrames={240}>
 			<OffthreadVideo src={staticFile(`images/baraja/${f}.mp4`)} muted style={{width: '100%', height: '100%', objectFit: 'cover', objectPosition: '50% 40%', scale: '1.3'}} />
 		</Loop>
 	) : (
 		<Img src={staticFile(`images/baraja/${f}.jpg`)} style={{width: '100%', height: '100%', objectFit: 'cover', objectPosition: '50% 40%', scale: '1.3'}} />
+	);
+	if (!marco && cuadro) return (
+		<div style={{position: 'absolute', left: x, top: y, width: s, height: s, overflow: 'hidden', borderRadius: 18, boxShadow: '0 8px 22px rgba(0,0,0,.45)', border: '3px solid rgba(0,0,0,.4)', boxSizing: 'border-box', ...st}}>
+			{contenido}
+		</div>
 	);
 	if (!marco) return (
 		/* 13-dic (2a vuelta): "circle" sin tamano explicito usa farthest-corner por defecto -- el 100% de

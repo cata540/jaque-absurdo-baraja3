@@ -175,8 +175,13 @@ const Tablilla: React.FC<{r: number; t: number}> = ({r, t}) => {
 			<Txt x={X + 397} y={254} s={I.nombre.length > 14 ? 36 : 58} c="#fff" centro>{I.nombre}</Txt>
 			{/* 12-dic: el retrato reacciona de verdad cuando el poder se activa (sacudida + brillo + salto de
 			    escala), no se queda quieto durante toda la partida -- la ilustracion es fija (no tiene
-			    esqueleto para animar brazos/piernas), pero esto le da movimiento real dentro del juego. */}
-			{I.personajes.map((k, i) => <Ilustracion key={k} k={k} video={false} x={X + 40 + i * (I.personajes.length > 3 ? 144 : I.personajes.length === 3 ? 190 : I.personajes.length === 2 ? 200 : 0)} y={330 + Math.sin(t * 2.4 + i * 1.9) * 7 - (reciente ? ramp(t - (u?.t ?? 0) - (u?.dur ?? 0), 0, 0.25, 0, 18, fuera) : 0)} s={I.personajes.length > 3 ? 142 : I.personajes.length === 3 ? 176 : I.personajes.length === 2 ? 206 : 228} st={reciente ? {scale: `${1 + Math.sin(Math.min(1, (t - u!.t - u!.dur) * 6) * Math.PI) * 0.18}`, rotate: `${Math.sin(t * 50) * (1 - Math.min(1, (t - u!.t - u!.dur) / 1.3)) * 4}deg`, filter: `drop-shadow(0 0 ${30 * (1 - Math.min(1, (t - u!.t - u!.dur) / 1.3))}px ${ORO})`} : undefined} />)}
+			    esqueleto para animar brazos/piernas), pero esto le da movimiento real dentro del juego.
+			    15-dic: este era el "unico circulo que queda, intencional, calcado de Peon Enmascarado" --
+			    pero visto el vídeo real de Peón Enmascarado en el navegador (limite diario de fotogramas
+			    agotado, visto en vivo en su lugar), su retrato lateral NO va en circulo: va recortado en
+			    rectangulo, sin marco geometrico. Se quita el circulo bronce tambien aqui (marco={false}),
+			    que ya da un recorte suave sin circulo ni cuadrado duro (el mismo fix del 13/15-dic). */}
+			{I.personajes.map((k, i) => <Ilustracion key={k} k={k} video={false} marco={false} cuadro x={X + 40 + i * (I.personajes.length > 3 ? 144 : I.personajes.length === 3 ? 190 : I.personajes.length === 2 ? 200 : 0)} y={330 + Math.sin(t * 2.4 + i * 1.9) * 7 - (reciente ? ramp(t - (u?.t ?? 0) - (u?.dur ?? 0), 0, 0.25, 0, 18, fuera) : 0)} s={I.personajes.length > 3 ? 142 : I.personajes.length === 3 ? 176 : I.personajes.length === 2 ? 206 : 228} st={reciente ? {scale: `${1 + Math.sin(Math.min(1, (t - u!.t - u!.dur) * 6) * Math.PI) * 0.18}`, rotate: `${Math.sin(t * 50) * (1 - Math.min(1, (t - u!.t - u!.dur) / 1.3)) * 4}deg`, filter: `drop-shadow(0 0 ${30 * (1 - Math.min(1, (t - u!.t - u!.dur) / 1.3))}px ${ORO})`} : undefined} />)}
 			{I.personajes.length === 1 && <>
 				<Txt x={X + 540} y={348} s={32} c="#fdeedd" f={FRE} centro>poderes usados</Txt>
 				<Txt x={X + 540} y={384} s={130} c="#fff" centro st={{scale: `${reciente ? 1.3 : 1}`}}>{e.usos}</Txt>
